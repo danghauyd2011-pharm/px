@@ -40,7 +40,7 @@ input{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;
 <p>Bệnh viện Đà Nẵng · Khoa Dược · Xuất Q3 + Q4 (tới 10/12/2026) · Tồn kho theo biên bản kiểm kê 14/12/2026</p></div>
 <div class="kpis" id="kpis"></div>
 
-<div class="panel"><h2>Bảng tổng hợp dự trù <span><button class="btn" id="tg">Hiện thuốc đủ tồn</button> <button class="btn" id="ex" hidden>⬇ Xuất file CSV</button> <button class="btn" id="png" hidden>🖼 Xuất ảnh PNG</button> <button class="btn" id="cp">Sao chép bảng</button></span></h2><p class="note" id="msg" style="margin:0 0 8px"></p>
+<div class="panel"><h2>Bảng tổng hợp dự trù <span><button class="btn" id="tg">Hiện thuốc đủ tồn</button> <button class="btn" id="ex">⬇ Xuất file CSV</button> <button class="btn" id="png">🖼 Xuất ảnh PNG</button> <button class="btn" id="cp">Sao chép bảng</button></span></h2><p class="note" id="msg" style="margin:0 0 8px"></p>
 <div class="wrap"><table><thead><tr><th>#</th><th>Thuốc</th><th>Quy cách</th><th>Tồn 14/12</th><th>Trần</th><th>DỰ TRÙ</th><th>Quy đổi</th></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="note">Bấm vào một dòng để xem chi tiết cách tính bên dưới.</p></div>
 
@@ -103,16 +103,17 @@ R.filter(x=>x.dt>0).forEach(x=>{const r=x.r;const add=(nm,u,qc,dt,cv)=>o.push([+
 if(r.rem){if(x.k)add("Zodalan 5mg/1ml",r.u,"Thùng 1.710 ống",x.k*r.pk,x.k+" thùng");if(x.rm)add("Midazolam B.Braun 5mg/ml",r.u,"Tròn chục",x.rm,"")}
 else add(r.nm||r.n,r.u,r.qc,x.dt,r.pk?x.k+" "+(r.pn.includes("hộp")?"hộp":"thùng"):"")});return o}
 function say(s){$("msg").textContent=s}
-let dl=null;(window.claude&&claude.use?claude.use("downloads"):Promise.resolve(null)).then(m=>{dl=m;if(m){$("ex").hidden=false;$("png").hidden=false}}).catch(()=>{});
+let dl=null;async function sv(name,data){if(dl)return dl.save({filename:name,data});const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+(window.claude&&claude.use?claude.use("downloads"):Promise.resolve(null)).then(m=>{dl=m;}).catch(()=>{});
 $("ex").onclick=async()=>{const csv="\ufeff"+rows().map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
-try{await dl.save({filename:"du-tru-quy-1-2027.csv",data:csv});say("Đã xuất file.")}catch(e){say("Không lưu được file ("+(e&&e.code||"lỗi")+").")}};
+try{await sv("du-tru-quy-1-2027.csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));say("Đã xuất file.")}catch(e){say("Không lưu được file ("+(e&&e.code||"lỗi")+").")}};
 $("png").onclick=()=>{const b=rows().slice(1),S=2,W=1000,rh=40,y0=100,H=y0+(b.length+1)*rh+24;
 const c=document.createElement("canvas");c.width=W*S;c.height=H*S;const g=c.getContext("2d");g.scale(S,S);
 g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#1d4ed8";g.fillRect(0,0,W,76);g.fillStyle="#fff";g.font="bold 22px Arial,sans-serif";g.fillText("DỰ TRÙ QUÝ 1/2027 – KHO THUỐC NGHIỆN, HƯỚNG THẦN",24,34);g.font="14px Arial,sans-serif";g.fillText("Bệnh viện Đà Nẵng · Khoa Dược · Tồn kiểm kê 14/12/2026",24,58);
 const cs=[[24,40,0,"STT"],[70,300,0,"Thuốc"],[380,130,0,"Quy cách"],[520,100,1,"Tồn 14/12"],[630,100,1,"Trần"],[740,110,1,"Dự trù"],[860,116,1,"Quy đổi"]];
 const line=(y,cells,hd)=>{if(hd){g.fillStyle="#eef2f8";g.fillRect(16,y-rh+8,W-32,rh)}cells.forEach((t,i)=>{const k=cs[i];g.textAlign=k[2]?"right":"left";g.fillStyle=hd?"#475467":(i===5?"#1d4ed8":"#18212f");g.font=(hd||i===5?"bold ":"")+(i===5?"16":"14")+"px Arial,sans-serif";g.fillText(String(t),k[2]?k[0]+k[1]:k[0],y,k[1]+(k[2]?0:6))});g.strokeStyle="#e3e8f0";g.beginPath();g.moveTo(16,y+10);g.lineTo(W-16,y+10);g.stroke()};
 line(y0+rh-16,cs.map(k=>k[3]),1);b.forEach((r,j)=>line(y0+(j+2)*rh-16,[r[0],r[1],r[3],fm(r[4]),fm(r[5]),fm(r[6]),r[7]||"–"],0));
-c.toBlob(async bl=>{try{await dl.save({filename:"du-tru-quy-1-2027.png",data:bl});say("Đã xuất ảnh.")}catch(e){say("Không lưu được ảnh ("+(e&&e.code||"lỗi")+").")}},"image/png")};
+c.toBlob(async bl=>{try{await sv("du-tru-quy-1-2027.png",bl);say("Đã xuất ảnh.")}catch(e){say("Không lưu được ảnh ("+(e&&e.code||"lỗi")+").")}},"image/png")};
 $("cp").onclick=async()=>{const s=rows().map(r=>r.join("\t")).join("\n");try{await navigator.clipboard.writeText(s);say("Đã sao chép, dán vào Excel/Word được.")}catch(e){const a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();say(ok?"Đã sao chép, dán vào Excel/Word được.":"Trình duyệt chặn sao chép.")}};
 document.querySelectorAll("input").forEach(e=>e.addEventListener("input",()=>{save();calc()}));
 const hm=/^#d(\d)$/.exec(location.hash);if(hm&&+hm[1]<D.length)sel=+hm[1];
