@@ -34,85 +34,94 @@ input{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;
 .big .n{font-size:46px;font-weight:800;color:var(--ac);line-height:1.1}.big small{color:var(--mu)}
 .st{width:100%;border-collapse:collapse;min-width:0}.st td{padding:6px 4px;border-bottom:1px solid var(--bd);font-size:13px;text-align:right}.st td:first-child{text-align:left;color:var(--mu)}
 .trk{position:relative;height:16px;border-radius:8px;background:var(--bg2);border:1px solid var(--bd);margin-top:12px}.trk i{position:absolute;top:0;height:100%}.trk .cp{position:absolute;top:-4px;width:2px;height:22px;background:#dc2626}
-.bl{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:5px;gap:8px;flex-wrap:wrap}
+.why{font-size:13px;line-height:1.6}.why ol{padding-left:20px;margin:6px 0}.bl{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:5px;gap:8px;flex-wrap:wrap}
 </style></head><body><main>
 <div class="hero"><h1>Theo dõi dự trù quý 1/2027 – Kho thuốc nghiện, hướng thần</h1>
 <p>Bệnh viện Đà Nẵng · Khoa Dược · Xuất Q3 + Q4 (tới 10/12/2026) · Tồn kho theo biên bản kiểm kê 14/12/2026</p></div>
 <div class="kpis" id="kpis"></div>
 
 <div class="panel"><h2>Bảng tổng hợp dự trù <span><button class="btn" id="tg">Hiện thuốc đủ tồn</button> <button class="btn" id="ex">⬇ Xuất file CSV</button> <button class="btn" id="png">🖼 Xuất ảnh PNG</button> <button class="btn" id="cp">Sao chép bảng</button></span></h2><p class="note" id="msg" style="margin:0 0 8px"></p>
-<div class="wrap"><table><thead><tr><th>#</th><th>Thuốc</th><th>Quy cách</th><th>Tồn 14/12</th><th>Trần</th><th>DỰ TRÙ</th><th>Quy đổi</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>#</th><th>Thuốc</th><th>Quy cách</th><th>Tồn 14/12</th><th>Trần</th><th>DỰ TRÙ</th><th>Quy đổi</th><th>% ước tính</th><th>% xuất Q3</th><th>% trần</th></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="note">Bấm vào một dòng để xem chi tiết cách tính bên dưới.</p></div>
 
 <div class="panel" id="dt"></div>
+<div class="panel" id="gt" style="display:none"></div>
 
 <div class="panel"><h2>Tồn kiểm kê 14/12/2026 (sửa nếu cần)</h2>
-<div class="grid" id="inp"></div>
+<div class="grid" id="inp"></div><h2 style="margin-top:16px">Số dự trù chốt (để trống = tự tính theo trần)</h2><div class="grid" id="inp2"></div>
 <p class="note">Đã điền sẵn số thực tế từ biên bản kiểm kê 14/12/2026 (Fentanyl = B.Braun 4.194 + citrate 15.720; Midazolam + Zodalan = 5.405 + 3.420; Osaphine 2.831). Có thể sửa, số sửa được nhớ trên trình duyệt này.</p>
-<div class="grid" style="margin-top:10px"><label>Hệ số trần (%)<input id="f" type="number" value="150"></label><label>Ngày Q3<input id="d3" type="number" value="92"></label><label>Ngày Q4 (tới 10/12)<input id="d4" type="number" value="71"></label><label>Ngày quý 1/2027<input id="dq" type="number" value="90"></label><label>Dự đoán tồn sau (ngày)<input id="pj" type="number" value="5"></label></div>
+<div class="grid" style="margin-top:10px"><label>Hệ số trần (%)<input id="f" type="number" value="150"></label><label>Ngày Q3<input id="d3" type="number" value="92"></label><label>Ngày Q4 (tới 10/12)<input id="d4" type="number" value="71"></label><label>Ngày quý 1/2027<input id="dq" type="number" value="90"></label><label>Ngày quý 2/2027 (Opiphine)<input id="dq2" type="number" value="91"></label><label>Dự đoán tồn sau (ngày)<input id="pj" type="number" value="5"></label></div>
 <p class="note">Quy tắc: nhu cầu ước tính Q1 = (xuất Q3 + Q4) ÷ (ngày Q3 + Q4) × ngày Q1. Trần = số nhỏ hơn của 150% ước tính và 150% xuất Q3. Gộp: Fentanyl B.Braun + citrate · Zodalan + Midazolam B.Braun · Osaphine + Opiphine (dự trù Opiphine). Làm tròn xuống: Seduxen hộp 100 · Zodalan thùng 1.710 (phần dư bù Midazolam, tròn chục) · Morphin 30mg hộp 21 · Opiphine hộp 10 · còn lại tròn chục.</p></div>
 
 <script>
 const D=[
-{n:"Fentanyl (B.Braun + citrate)",u:"ống",q3:29753,q4:21194,s:19914,c:"#dc2626",qc:"Tròn chục"},
-{n:"Midazolam + Zodalan",u:"ống",q3:28608,q4:20365,s:8825,c:"#2563eb",pk:1710,pn:"thùng Zodalan",rem:"Midazolam B.Braun",qc:"Thùng 1.710 ống"},
-{n:"Seduxen 5mg",u:"viên",q3:31216,q4:21539,s:27357,c:"#0891b2",pk:100,pn:"hộp",qc:"Hộp 100 viên"},
-{n:"Osaphine / Opiphine (morphin 10mg)",u:"ống",q3:3647,q4:3156,s:2831,c:"#ea580c",pk:10,pn:"hộp Opiphine",qc:"Hộp 10 ống",nm:"Opiphine"},
-{n:"Morphin 30mg",u:"viên",q3:891,q4:916,s:174,c:"#c026d3",pk:21,pn:"hộp",qc:"Hộp 21 viên"},
-{n:"Diazepam 10mg/2ml",u:"ống",q3:322,q4:252,s:148,c:"#059669",qc:"Tròn chục"},
+{n:"Fentanyl (B.Braun + citrate)",fx:0,u:"ống",q3:29753,q4:21194,s:19914,c:"#dc2626",qc:"Tròn chục"},
+{n:"Midazolam + Zodalan",u:"ống",q3:28608,q4:20365,s:8825,c:"#2563eb",pk:1710,fz:26100,fm2:4800,pn:"thùng Zodalan",rem:"Midazolam B.Braun",qc:"Thùng 1.710 ống"},
+{n:"Diazepam Vidipha 5mg (Seduxen)",u:"viên",q3:31216,q4:21539,s:27357,c:"#0891b2",pk:100,fx:28000,why:x=>{const F=+$("f").value,H=+$("dq").value+(+$("dq2").value),d3=+$("d3").value,d4=+$("d4").value,e=(x.r.q3+x.r.q4)/(d3+d4),e2=e*H,q3h=x.r.q3/d3*H,a4=x.r.q4/d4;return `<p><b>Giải trình dự trù Diazepam Vidipha 5mg vượt ${F}% so với nhu cầu ước tính quý 1/2027:</b></p><ol><li>Số dự trù bao phủ cả quý 1 và quý 2/2027 (${H} ngày) để bảo đảm cung ứng liên tục giữa hai kỳ dự trù. <i>(Bổ sung lý do về thầu/nhà thầu của Diazepam Vidipha nếu có.)</i></li><li>Nhu cầu ước tính ${H} ngày là ${fm(e2)} viên (xuất bình quân Q3+Q4 ${fm(e)} viên/ngày). Tồn kiểm kê 14/12/2026 ${fm(x.se)} viên + dự trù ${fm(x.dt)} viên = ${fm(x.tot)} viên, bằng ${pf(x.tot,e2)} nhu cầu ước tính ${H} ngày, nằm trong ${F}%.</li><li>So với xuất Q3 quy đổi ${H} ngày (${fm(q3h)} viên), tổng bằng ${pf(x.tot,q3h)}.</li><li>Theo tốc độ xuất Q4 (${fm(a4)} viên/ngày), tồn + dự trù đủ dùng khoảng ${fm(x.tot/a4)} ngày, tức khoảng 6 tháng.</li><li>Diazepam là thuốc hướng thần dùng an thần, chống co giật, tiền mê, cai rượu; thiếu thuốc ảnh hưởng trực tiếp đến điều trị và cấp cứu.</li></ol>`},pn:"hộp",qc:"Hộp 100 viên"},
+{n:"Osaphine / Opiphine (morphin 10mg)",u:"ống",q3:3647,q4:3156,s:2831,c:"#ea580c",pk:10,fx:8350,hz:1,why:x=>{const F=+$("f").value,H=x.H,a3=x.r.q3/+$("d3").value,a4=x.r.q4/+$("d4").value,n4=a4*H;return `<p><b>Giải trình dự trù Opiphine (morphin 10mg/ml) vượt ${F}% so với xuất Q3:</b></p><ol><li>Dự trù cho cả quý 1 và quý 2/2027 (${H} ngày): thầu hiện tại hết hiệu lực 30/3/2027, các thầu khác không có sản phẩm thay thế cùng hoạt chất, dạng bào chế; khoa cần có đủ thuốc để không gián đoạn điều trị trong thời gian chờ thầu mới.</li><li>Nhu cầu ước tính ${H} ngày là ${fm(x.est)} ống (xuất bình quân Q3+Q4). Tồn kiểm kê 14/12/2026 (gồm Osaphine và Opiphine) ${fm(x.se)} ống + dự trù ${fm(x.dt)} ống = ${fm(x.tot)} ống, bằng ${pf(x.tot,x.est)} nhu cầu ước tính.</li><li>Mức xuất đang tăng: Q3 ${a3.toFixed(1).replace(".",",")} ống/ngày, Q4 ${a4.toFixed(1).replace(".",",")} ống/ngày (+${((a4/a3-1)*100).toFixed(1).replace(".",",")}%). Theo tốc độ Q4, nhu cầu ${H} ngày là ${fm(n4)} ống, tổng bằng ${pf(x.tot,n4)}.</li><li>So với xuất Q3 quy đổi ${H} ngày (${fm(x.q3b)} ống), tổng bằng ${pf(x.tot,x.q3b)}; chênh lệch do xuất Q3 thấp hơn mức xuất hiện tại.</li><li>Morphin tiêm là thuốc giảm đau opioid thiết yếu (đau nặng, ung thư, sau mổ, cấp cứu); thiếu thuốc ảnh hưởng trực tiếp đến điều trị.</li></ol>`},pn:"hộp Opiphine",qc:"Hộp 10 ống",nm:"Opiphine"},
+{n:"Morphin 30mg",u:"viên",q3:891,q4:916,s:174,c:"#c026d3",pk:21,fx:1155,pn:"hộp",qc:"Hộp 21 viên"},
+{n:"Diazepam 10mg/2ml",fx:1300,u:"ống",q3:322,q4:252,s:148,c:"#059669",qc:"Tròn chục"},
 {n:"Ephedrine Aguettant 30mg/ml",u:"ống",q3:8,q4:8,s:8,c:"#ca8a04",qc:"Tròn chục"},
 {n:"Garnotal Inj 200mg/2ml",u:"ống",q3:0,q4:7,s:277,c:"#7c3aed",qc:"Tròn chục"},
 {n:"Phenobarbital 100mg",u:"viên",q3:0,q4:11,s:989,c:"#6d28d9",qc:"Tròn chục"}];
 const $=id=>document.getElementById(id),fm=n=>Math.round(n).toLocaleString("vi-VN");
-let sel=0,showAll=false,R=[];
-try{const v=JSON.parse(localStorage.getItem("dt14")||"{}");D.forEach((r,i)=>{r.a=v[i]!==undefined?v[i]:r.s})}catch(e){}
+let sel=0,showAll=false,R=[];const pf=(a,b)=>b>0?(a/b*100).toFixed(1).replace(".",",")+"%":"–",cv1=n=>n.toLocaleString("vi-VN",{maximumFractionDigits:1});
+D.forEach(r=>{r.a=r.s;r.b=r.rem?r.fz:r.fx;r.m=r.fm2});try{const v=JSON.parse(localStorage.getItem("dt14")||"{}");D.forEach((r,i)=>{if(v[i]!==undefined)r.a=v[i];if(v["b"+i]!==undefined)r.b=v["b"+i];if(v["m"+i]!==undefined)r.m=v["m"+i]})}catch(e){}
 $("inp").innerHTML=D.map((r,i)=>`<label>${r.n}<input id="a${i}" type="number" value="${r.a??""}" placeholder="${fm(r.s)} (kiểm kê 14/12)"></label>`).join("");
+$("inp2").innerHTML=D.map((r,i)=>r.rem?`<label>Zodalan (ống)<input id="b${i}" type="number" value="${r.b??""}" placeholder="tự tính"></label><label>Midazolam B.Braun (ống)<input id="m${i}" type="number" value="${r.m??""}" placeholder="tự tính"></label>`:`<label>${r.n}<input id="b${i}" type="number" value="${r.b??""}" placeholder="tự tính"></label>`).join("");
 function calc(){
-const f=+$("f").value/100,d3=+$("d3").value,d4=+$("d4").value,dq=+$("dq").value,pj=+$("pj").value;
-R=D.map((r,i)=>{const r4=r.q4/d4,est=(r.q3+r.q4)/(d3+d4)*dq,c1=f*est,c2=f*r.q3,cap=Math.min(c1,c2);
+const f=+$("f").value/100,d3=+$("d3").value,d4=+$("d4").value,dq=+$("dq").value,dq2=+$("dq2").value,pj=+$("pj").value;
+R=D.map((r,i)=>{const H=r.hz?dq+dq2:dq,r4=r.q4/d4,est=(r.q3+r.q4)/(d3+d4)*H,q3b=r.hz?r.q3/d3*H:r.q3,c1=f*est,c2=f*q3b,cap=Math.min(c1,c2);
 const av=$("a"+i).value,pr=Math.max(0,r.s-r4*pj),se=av===""?pr:+av,nd=Math.max(0,cap-se);
-let dt,k=0,rm=0;
-if(r.pk>10){k=Math.floor(nd/r.pk);dt=k*r.pk;if(r.rem){rm=Math.floor((nd-dt)/10)*10;dt+=rm}}
-else if(r.pk===10){k=Math.floor(nd/10);dt=k*10}else dt=Math.floor(nd/10)*10;
-return{r,i,r4,est,c1,c2,cap,se,pr,nd,dt,k,rm,real:av!==""}});draw()}
+let dt=0,k=0,rm=0,zd=0;const bv=$("b"+i).value,mv=r.rem?$("m"+i).value:"";
+if(bv!==""||mv!==""){if(r.rem){zd=+bv||0;rm=+mv||0;dt=zd+rm}else dt=+bv||0}
+else{if(r.pk>10){k=Math.floor(nd/r.pk);dt=k*r.pk;zd=dt;if(r.rem){rm=Math.floor((nd-dt)/10)*10;dt+=rm}}
+else if(r.pk===10){k=Math.floor(nd/10);dt=k*10}else dt=Math.floor(nd/10)*10}
+if(r.pk)k=(r.rem?zd:dt)/r.pk;
+return{r,i,H,r4,est,q3b,c1,c2,cap,se,pr,nd,dt,k,rm,zd,tot:se+dt,real:av!==""}});draw()}
 function draw(){
 const need=R.filter(x=>x.dt>0),sum=need.reduce((a,x)=>a+x.dt,0),box=need.reduce((a,x)=>a+x.k,0),real=R.filter(x=>x.real).length;
 $("kpis").innerHTML=`<div class="kpi k1"><span>Mặt hàng cần dự trù</span><b>${need.length}/${R.length}</b></div><div class="kpi k2"><span>Tổng số lượng dự trù</span><b>${fm(sum)}</b></div><div class="kpi k3"><span>Tổng thùng/hộp</span><b>${fm(box)}</b></div><div class="kpi k4"><span>Cơ sở tồn kho</span><b style="font-size:16px;margin-top:6px">${real?"Thực tế 14/12 ("+real+" thuốc)":"Dự đoán 14/12"}</b></div>`;
 let h="",n=0;
 R.forEach(x=>{if(!x.dt&&!showAll)return;const r=x.r,s=x.i===sel?"r sel":"r";
-const row=(nm,q,qc,dt,cv)=>{n++;return`<tr class="${s}" onclick="pick(${x.i})"><td>${n}</td><td><span class="dot" style="background:${r.c}"></span>${nm}</td><td>${qc}</td><td>${fm(x.se)}</td><td>${fm(x.cap)}</td><td class="q" style="color:${r.c}">${fm(dt)}</td><td>${cv}</td></tr>`};
-if(r.rem&&x.dt>0){h+=row("Zodalan 5mg/1ml",0,"Thùng 1.710 ống",x.k*r.pk,x.k+" thùng");h+=row("Midazolam B.Braun 5mg/ml",0,"Tròn chục",x.rm,"–")}
-else h+=row(r.nm||r.n,0,r.qc,x.dt,x.dt?(r.pk?fm(x.k)+" "+(r.pn.includes("hộp")?"hộp":"thùng"):"–"):"Đủ tồn")});
+const row=(nm,q,qc,dt,cv,pc)=>{n++;return`<tr class="${s}" onclick="pick(${x.i})"><td>${n}</td><td><span class="dot" style="background:${r.c}"></span>${nm}</td><td>${qc}</td><td>${fm(x.se)}</td><td>${fm(x.cap)}</td><td class="q" style="color:${r.c}">${fm(dt)}</td><td>${cv}</td>${pc}</tr>`};
+const F5=+$("f").value+.05,rd="color:#dc2626;font-weight:700",pcs=`<td style="${x.tot/x.est*100>F5?rd:""}">${pf(x.tot,x.est)}</td><td style="${x.q3b>0&&x.tot/x.q3b*100>F5?rd:""}">${pf(x.tot,x.q3b)}</td><td>${pf(x.tot,x.cap)}</td>`;
+if(r.rem&&x.dt>0){h+=row("Zodalan 5mg/1ml",0,"Thùng 1.710 ống",x.zd,cv1(x.k)+" thùng",pcs);h+=row("Midazolam B.Braun 5mg/ml",0,"Tròn chục",x.rm,"–",'<td colspan="3" style="text-align:center;color:var(--mu)">(gộp với Zodalan)</td>')}
+else h+=row(r.nm||r.n,0,r.qc,x.dt,x.dt?(r.pk?cv1(x.k)+" "+(r.pn.includes("hộp")?"hộp":"thùng"):"–"):"Đủ tồn",pcs)});
 $("tb").innerHTML=h;$("tg").textContent=showAll?"Ẩn thuốc đủ tồn":"Hiện thuốc đủ tồn";
+const F=+$("f").value,ovr=R.filter(y=>y.dt>0&&(y.tot/y.est*100>F+.05||(y.q3b>0&&y.tot/y.q3b*100>F+.05)));
+$("gt").style.display=ovr.length?"":"none";
+$("gt").innerHTML=ovr.map(y=>`<h2><span>⚠ ${y.r.n} vượt ${F}%: ${pf(y.tot,y.est)} so ước tính · ${pf(y.tot,y.q3b)} so xuất Q3</span>${y.r.why?'<button class="btn" onclick="cpg(this)">Sao chép giải trình</button>':""}</h2>`+(y.r.why?`<div class="why">${y.r.why(y)}</div>`:`<p class="note">Chưa có lý do giải trình. Dự trù tối đa theo trần khoảng ${fm(y.nd)} (đang chốt ${fm(y.dt)}).</p>`)).join("");
 const x=R[sel],r=x.r,mx=Math.max(x.cap,x.se+x.dt,1)*1.04,
-det=r.rem?`${fm(x.k)} ${r.pn} × ${fm(r.pk)} + ${fm(x.rm)} ${r.rem}`:r.pk?`${fm(x.k)} ${r.pn} × ${fm(r.pk)}`:(x.dt?"Làm tròn chục":"Đủ tồn, không cần dự trù");
+det=r.rem?`${cv1(x.k)} ${r.pn} × ${fm(r.pk)} + ${fm(x.rm)} ${r.rem}`:r.pk?`${cv1(x.k)} ${r.pn} × ${fm(r.pk)}`:(x.dt?"Làm tròn chục":"Đủ tồn, không cần dự trù");
 $("dt").innerHTML=`<div class="dh" style="background:${r.c}"><b>Chi tiết: ${r.n}</b><div class="dn"><button class="btn" onclick="pick(${(sel+R.length-1)%R.length})">‹ Trước</button><button class="btn" onclick="pick(${(sel+1)%R.length})">Sau ›</button></div></div>
-<div class="dg" style="--ac:${r.c}"><div><div class="big"><small>DỰ TRÙ QUÝ 1/2027</small><div class="n">${fm(x.dt)}</div><small>${r.u}</small><div style="margin-top:6px;font-size:13px">${det}</div></div>
+<div class="dg" style="--ac:${r.c}"><div><div class="big"><small>DỰ TRÙ ${r.hz?"QUÝ 1+2":"QUÝ 1"}/2027</small><div class="n">${fm(x.dt)}</div><small>${r.u}</small><div style="margin-top:6px;font-size:13px">${det}</div></div>
 <div class="trk"><i style="left:0;width:${x.se/mx*100}%;background:#94a3b8;border-radius:8px 0 0 8px"></i><i style="left:${x.se/mx*100}%;width:${x.dt/mx*100}%;background:${r.c}"></i><span class="cp" style="left:${x.cap/mx*100}%"></span></div>
 <div class="bl"><span>Tồn ${fm(x.se)} + dự trù ${fm(x.dt)} = <b>${fm(x.se+x.dt)}</b></span><span>Vạch đỏ: trần ${fm(x.cap)}</span></div></div>
 <table class="st"><tr><td>Xuất Q3 (${$("d3").value} ngày)</td><td>${fm(r.q3)} · ${(r.q3/$("d3").value).toFixed(1)}/ngày</td></tr>
 <tr><td>Xuất Q4 (${$("d4").value} ngày)</td><td>${fm(r.q4)} · ${x.r4.toFixed(1)}/ngày</td></tr>
-<tr><td>Nhu cầu ước tính Q1</td><td>${fm(x.est)}</td></tr><tr><td>Trần ${$("f").value}% ước tính</td><td>${fm(x.c1)}</td></tr><tr><td>Trần ${$("f").value}% xuất Q3</td><td>${fm(x.c2)}</td></tr>
+<tr><td>Nhu cầu ước tính (${x.H} ngày)</td><td>${fm(x.est)}</td></tr><tr><td>Trần ${$("f").value}% ước tính</td><td>${fm(x.c1)}</td></tr><tr><td>Trần ${$("f").value}% xuất Q3</td><td>${fm(x.c2)}</td></tr>
 <tr><td><b>Trần áp dụng (nhỏ hơn)</b></td><td><b>${fm(x.cap)}</b></td></tr><tr><td>${"Tồn kiểm kê 14/12"}</td><td>${fm(x.se)}</td></tr>
-<tr><td>Cần thêm tối đa (trần − tồn)</td><td>${fm(x.nd)}</td></tr><tr><td>Quy cách</td><td>${r.qc}</td></tr></table></div>`}
+<tr><td>Cần thêm tối đa (trần − tồn)</td><td>${fm(x.nd)}</td></tr><tr><td>Tồn + dự trù</td><td>${fm(x.tot)}</td></tr><tr><td>% so với ước tính</td><td>${pf(x.tot,x.est)}</td></tr><tr><td>% so với xuất Q3</td><td>${pf(x.tot,x.q3b)}</td></tr><tr><td>% so với trần</td><td>${pf(x.tot,x.cap)}</td></tr><tr><td>Quy cách</td><td>${r.qc}</td></tr></table></div>`}
+function cpg(b){const s=b.closest("h2").nextElementSibling.innerText;navigator.clipboard.writeText(s).then(()=>say("Đã sao chép giải trình."),()=>say("Trình duyệt chặn sao chép."))}
 function pick(i){sel=i;history.replaceState(null,"","#d"+i);draw()}
 $("tg").onclick=()=>{showAll=!showAll;draw()};
-function save(){try{const v={};D.forEach((r,i)=>{const a=$("a"+i).value;if(a!=="")v[i]=+a});localStorage.setItem("dt14",JSON.stringify(v))}catch(e){}}
-function rows(){const o=[["STT","Thuốc","Đơn vị","Quy cách","Tồn kiểm kê 14/12/2026","Trần","Dự trù","Quy đổi"]];let n=0;
-R.filter(x=>x.dt>0).forEach(x=>{const r=x.r;const add=(nm,u,qc,dt,cv)=>o.push([++n,nm,u,qc,x.se,Math.round(x.cap),dt,cv]);
-if(r.rem){if(x.k)add("Zodalan 5mg/1ml",r.u,"Thùng 1.710 ống",x.k*r.pk,x.k+" thùng");if(x.rm)add("Midazolam B.Braun 5mg/ml",r.u,"Tròn chục",x.rm,"")}
-else add(r.nm||r.n,r.u,r.qc,x.dt,r.pk?x.k+" "+(r.pn.includes("hộp")?"hộp":"thùng"):"")});return o}
+function save(){try{const v={};D.forEach((r,i)=>{const a=$("a"+i).value;if(a!=="")v[i]=+a;v["b"+i]=$("b"+i).value;if(r.rem)v["m"+i]=$("m"+i).value});localStorage.setItem("dt14",JSON.stringify(v))}catch(e){}}
+function rows(){const o=[["STT","Thuốc","Đơn vị","Quy cách","Tồn kiểm kê 14/12/2026","Trần","Dự trù","Quy đổi","% so ước tính","% so xuất Q3","% so trần"]];let n=0;
+R.filter(x=>x.dt>0).forEach(x=>{const r=x.r;const add=(nm,u,qc,dt,cv,g)=>o.push([++n,nm,u,qc,x.se,Math.round(x.cap),dt,cv].concat(g?["(gộp)","(gộp)","(gộp)"]:[pf(x.tot,x.est),pf(x.tot,x.q3b),pf(x.tot,x.cap)]));
+if(r.rem){if(x.zd)add("Zodalan 5mg/1ml",r.u,"Thùng 1.710 ống",x.zd,cv1(x.k)+" thùng");if(x.rm)add("Midazolam B.Braun 5mg/ml",r.u,"Tròn chục",x.rm,"",1)}
+else add(r.nm||r.n,r.u,r.qc,x.dt,r.pk?cv1(x.k)+" "+(r.pn.includes("hộp")?"hộp":"thùng"):"")});return o}
 function say(s){$("msg").textContent=s}
 let dl=null;async function sv(name,data){if(dl)return dl.save({filename:name,data});const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 (window.claude&&claude.use?claude.use("downloads"):Promise.resolve(null)).then(m=>{dl=m;}).catch(()=>{});
 $("ex").onclick=async()=>{const csv="\ufeff"+rows().map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
 try{await sv("du-tru-quy-1-2027.csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));say("Đã xuất file.")}catch(e){say("Không lưu được file ("+(e&&e.code||"lỗi")+").")}};
-$("png").onclick=()=>{const b=rows().slice(1),S=2,W=1000,rh=40,y0=100,H=y0+(b.length+1)*rh+24;
+$("png").onclick=()=>{const b=rows().slice(1),S=2,W=1180,rh=40,y0=100,H=y0+(b.length+1)*rh+24;
 const c=document.createElement("canvas");c.width=W*S;c.height=H*S;const g=c.getContext("2d");g.scale(S,S);
 g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#1d4ed8";g.fillRect(0,0,W,76);g.fillStyle="#fff";g.font="bold 22px Arial,sans-serif";g.fillText("DỰ TRÙ QUÝ 1/2027 – KHO THUỐC NGHIỆN, HƯỚNG THẦN",24,34);g.font="14px Arial,sans-serif";g.fillText("Bệnh viện Đà Nẵng · Khoa Dược · Tồn kiểm kê 14/12/2026",24,58);
-const cs=[[24,40,0,"STT"],[70,300,0,"Thuốc"],[380,130,0,"Quy cách"],[520,100,1,"Tồn 14/12"],[630,100,1,"Trần"],[740,110,1,"Dự trù"],[860,116,1,"Quy đổi"]];
+const cs=[[24,36,0,"STT"],[66,250,0,"Thuốc"],[326,120,0,"Quy cách"],[450,80,1,"Tồn 14/12"],[540,80,1,"Trần"],[630,90,1,"Dự trù"],[730,90,1,"Quy đổi"],[830,100,1,"% ước tính"],[940,100,1,"% xuất Q3"],[1050,110,1,"% trần"]];
 const line=(y,cells,hd)=>{if(hd){g.fillStyle="#eef2f8";g.fillRect(16,y-rh+8,W-32,rh)}cells.forEach((t,i)=>{const k=cs[i];g.textAlign=k[2]?"right":"left";g.fillStyle=hd?"#475467":(i===5?"#1d4ed8":"#18212f");g.font=(hd||i===5?"bold ":"")+(i===5?"16":"14")+"px Arial,sans-serif";g.fillText(String(t),k[2]?k[0]+k[1]:k[0],y,k[1]+(k[2]?0:6))});g.strokeStyle="#e3e8f0";g.beginPath();g.moveTo(16,y+10);g.lineTo(W-16,y+10);g.stroke()};
-line(y0+rh-16,cs.map(k=>k[3]),1);b.forEach((r,j)=>line(y0+(j+2)*rh-16,[r[0],r[1],r[3],fm(r[4]),fm(r[5]),fm(r[6]),r[7]||"–"],0));
+line(y0+rh-16,cs.map(k=>k[3]),1);b.forEach((r,j)=>line(y0+(j+2)*rh-16,[r[0],r[1],r[3],fm(r[4]),fm(r[5]),fm(r[6]),r[7]||"–",r[8],r[9],r[10]],0));
 c.toBlob(async bl=>{try{await sv("du-tru-quy-1-2027.png",bl);say("Đã xuất ảnh.")}catch(e){say("Không lưu được ảnh ("+(e&&e.code||"lỗi")+").")}},"image/png")};
 $("cp").onclick=async()=>{const s=rows().map(r=>r.join("\t")).join("\n");try{await navigator.clipboard.writeText(s);say("Đã sao chép, dán vào Excel/Word được.")}catch(e){const a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();say(ok?"Đã sao chép, dán vào Excel/Word được.":"Trình duyệt chặn sao chép.")}};
 document.querySelectorAll("input").forEach(e=>e.addEventListener("input",()=>{save();calc()}));
